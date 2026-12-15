@@ -10,6 +10,9 @@ export function getStaticPaths() {
 }
 
 const { entry } = Astro.props
+// A source on this site (a report under /notes) opens in place; anything else is external.
+const internal = entry.source?.startsWith('/') ?? false
+const sourceAttrs = internal ? {} : { target: '_blank', rel: 'noopener noreferrer' }
 ---
 
 <Base title={`${entry.title} — .ify News`} description={entry.blurb}>
@@ -21,8 +24,8 @@ const { entry } = Astro.props
     {entry.body ? <p class="body">{entry.body}</p> : null}
     {
       entry.source ? (
-        <a class="source" href={entry.source} target="_blank" rel="noopener noreferrer">
-          Read the source <span aria-hidden="true">{'→'}</span>
+        <a class="source" href={entry.source} {...sourceAttrs}>
+          {internal ? 'Read the report' : 'Read the source'} <span aria-hidden="true">{'→'}</span>
         </a>
       ) : null
     }
@@ -30,8 +33,10 @@ const { entry } = Astro.props
 </Base>
 
 <style>
+  /* The text pages (About, News, entries, tools, 404) share one column, so a title starts at
+     the same place on each. */
   .article {
-    max-width: 680px;
+    max-width: 820px;
     margin: 0 auto;
     padding: var(--ify-space-8) var(--ify-space-7) var(--ify-space-9);
   }
@@ -76,6 +81,7 @@ const { entry } = Astro.props
   }
   .body {
     margin: var(--ify-space-5) 0 0;
+    max-width: 64ch;
     font-family: var(--ify-font-text);
     font-size: var(--ify-text-base);
     line-height: 1.6;
@@ -94,5 +100,14 @@ const { entry } = Astro.props
   }
   .source:hover {
     color: var(--ify-accent);
+  }
+  /* On a phone the page keeps the 24px side margins and the 48px top the other text pages
+     use. */
+  @media (max-width: 640px) {
+    .article {
+      padding-top: var(--ify-space-7);
+      padding-left: var(--ify-space-5);
+      padding-right: var(--ify-space-5);
+    }
   }
 </style>

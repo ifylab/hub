@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The .ify news feed: a heading, category chips that filter the feed, and entries that plug
 // into a left "bus" wire like node outputs (drawn by WireBus from the entries' real
-// positions). Hot entries (e.g. .ify's own news) wire in with the accent color. Clicking a
-// chip toggles it as a filter; with several active, entries matching any active tag show.
+// positions). Hot entries (e.g. .ify's own news) wire in with the accent color. Pinned entries
+// list first, ahead of newer ones. Clicking a chip toggles it as a filter; with several active,
+// entries matching any active tag show.
 import { useRef, useState } from 'react'
 import { WireBus } from '../wire/WireBus'
 import styles from './NewsFeed.module.css'
@@ -17,6 +18,8 @@ export interface NewsItem {
   meta: string
   /** Plug this entry into the bus with the accent color. */
   hot?: boolean
+  /** List this entry first, ahead of newer ones; its date line starts with "Pinned". */
+  pinned?: boolean
 }
 
 export interface NewsFeedProps {
@@ -46,12 +49,13 @@ export function NewsFeed({
   const toggle = (tag: string) =>
     setActive((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
 
-  const shown = active.length === 0 ? items : items.filter((it) => active.includes(it.tag))
+  const ordered = [...items.filter((it) => it.pinned), ...items.filter((it) => !it.pinned)]
+  const shown = active.length === 0 ? ordered : ordered.filter((it) => active.includes(it.tag))
 
   return (
     <section className={[styles.section, className].filter(Boolean).join(' ')}>
       <div>
-        <h2 className={styles.title}>{heading}</h2>
+        <h1 className={styles.title}>{heading}</h1>
         <p className={styles.lead}>{blurb}</p>
       </div>
 
@@ -90,15 +94,15 @@ export function NewsFeed({
             data-bus-hot={it.hot ? '' : undefined}
           >
             <span className={`${styles.tag} ${it.tagWarm ? styles.tagWarm : ''}`}>{it.tag}</span>
-            <h3 className={styles.entryTitle}>
+            <h2 className={styles.entryTitle}>
               {it.href ? (
                 <a href={it.href}>{it.title}</a>
               ) : (
                 it.title
               )}
-            </h3>
+            </h2>
             <p className={styles.blurb}>{it.blurb}</p>
-            <p className={styles.meta}>{it.meta}</p>
+            <p className={styles.meta}>{it.pinned ? `Pinned · ${it.meta}` : it.meta}</p>
           </article>
           ))}
         </div>

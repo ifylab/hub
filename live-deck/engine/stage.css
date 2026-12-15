@@ -1,0 +1,392 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Stage: the engine's rules and the presenter window. The deck's look comes
+ * from theme.css (its fonts, and the --deck-* colours and timings these rules
+ * read) and deck.css (the talk's own layout). Every --deck-* value falls back
+ * to the default here, so the engine also runs without a theme. */
+
+:root {
+  --ease: var(--deck-ease, cubic-bezier(0.215, 0.61, 0.355, 1));
+  --move: var(--deck-move, 760ms);
+  --enter: var(--deck-enter, 640ms);
+  --exit: var(--deck-exit, 240ms);
+  --dissolve: var(--deck-dissolve, 380ms);
+  --stagger: var(--deck-stagger, 90ms);
+  --rise: var(--deck-rise, 40px);
+  --pad: 96px;
+  --ink: var(--deck-text, #1f2937);
+  --head: var(--deck-heading, #0f172a);
+  --muted: var(--deck-muted, #5b6675);
+}
+
+/* ---------- engine ---------- */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+body {
+  font-family: var(--deck-font, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  margin: -540px 0 0 -960px;
+  transform: scale(var(--fit, 1));
+  overflow: hidden;
+  background: var(--deck-bg, #ffffff);
+  color: var(--ink);
+  cursor: default;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+[data-off] {
+  display: none !important;
+}
+html.blackout body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 1000;
+}
+html:not(.ready) .stage {
+  visibility: hidden;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--move);
+  animation-timing-function: var(--ease);
+}
+/* Anything without a partner uses the deck's own fades, not the browser's
+   default (a fade over the whole 760 ms move). Exits are quick, so the old
+   slide never lingers over the new one. */
+::view-transition-old(*):only-child {
+  animation: vt-out var(--exit) ease-out both;
+}
+::view-transition-new(*):only-child {
+  animation: vt-in 520ms ease-out both;
+}
+/* Unnamed content dissolves: the new page fades in over the old one, which
+   stays opaque, so nothing dims on the way. */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: vt-in var(--dissolve) ease-out both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(*.rise):only-child {
+  animation: vt-rise var(--enter) var(--ease) both;
+}
+::view-transition-old(*.rise):only-child,
+::view-transition-old(*.fade):only-child {
+  animation: vt-out var(--exit) ease-out both;
+}
+::view-transition-new(*.fade):only-child {
+  animation: vt-in 520ms ease-out both;
+}
+/* Slide titles (data-enter="heading") swap in place: the old title is gone
+   before the new one shows, so the two never print over each other. */
+::view-transition-old(*.heading):only-child {
+  animation: vt-out 140ms ease-in both;
+}
+::view-transition-new(*.heading):only-child {
+  animation: vt-in 360ms ease-out 120ms both;
+}
+::view-transition-new(*.d1):only-child,
+::view-transition-group(*.d1) {
+  animation-delay: var(--stagger);
+}
+::view-transition-new(*.d2):only-child,
+::view-transition-group(*.d2) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+::view-transition-new(*.d3):only-child,
+::view-transition-group(*.d3) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+::view-transition-new(*.d4):only-child,
+::view-transition-group(*.d4) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+::view-transition-new(*.d5):only-child,
+::view-transition-group(*.d5) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+/* Text that leaves a growing card goes at once; its delay is for entrances. */
+::view-transition-old(*.loose):only-child {
+  animation-delay: 0s;
+}
+/* A card that grows into a section ground (data-vt-class="grow"): both faces
+   fill the moving box (no overhang) and the colour swaps early, so the move
+   reads as one surface. Entrances and exits keep their own rules above, which
+   are more specific. */
+::view-transition-old(*.grow),
+::view-transition-new(*.grow) {
+  height: 100%;
+  animation-duration: 160ms;
+}
+/* Text and marks that change size: show only the larger snapshot, scaled,
+   so the glyphs stay sharp (the engine picks keep-old or keep-new). */
+::view-transition-old(*.keep-old),
+::view-transition-new(*.keep-new) {
+  animation: none;
+  opacity: 1;
+}
+::view-transition-new(*.keep-old),
+::view-transition-old(*.keep-new) {
+  animation: none;
+  opacity: 0;
+}
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Persistent chrome (header, footer) stays above anything that moves. */
+::view-transition-group(*.chrome) {
+  z-index: 10;
+}
+/* A named element inside a chrome element (say, a URL in a footer pill) is
+   drawn as its own group. Give it a higher z-index, or the chrome's fill hides
+   it for the whole move, while every still render looks right:
+   ::view-transition-group(footer-url) { z-index: 11; } */
+/* Leaving the slide whose id is "cover": the next slide opens as an iris from
+   a point on it (--iris-x, --iris-y); coming back, it closes onto that point. */
+html:active-view-transition-type(from-cover)::view-transition-old(root) {
+  animation: none;
+}
+html:active-view-transition-type(from-cover)::view-transition-new(root) {
+  animation: iris-open 860ms var(--ease) both;
+}
+html:active-view-transition-type(to-cover)::view-transition-new(root) {
+  animation: none;
+}
+html:active-view-transition-type(to-cover)::view-transition-old(root) {
+  z-index: 1;
+  animation: iris-close 700ms var(--ease) both;
+}
+/* Named entrances ignore the iris clip, so they wait until it has opened. */
+html:active-view-transition-type(from-cover)::view-transition-new(*):only-child {
+  animation-delay: 420ms;
+}
+/* The iris centre: --iris-x and --iris-y, set in deck.css. */
+@keyframes iris-open {
+  from {
+    clip-path: circle(0% at var(--iris-x, 8%) var(--iris-y, 63%));
+  }
+  to {
+    clip-path: circle(125% at var(--iris-x, 8%) var(--iris-y, 63%));
+  }
+}
+@keyframes iris-close {
+  from {
+    clip-path: circle(125% at var(--iris-x, 8%) var(--iris-y, 63%));
+  }
+  to {
+    clip-path: circle(0% at var(--iris-x, 8%) var(--iris-y, 63%));
+  }
+}
+/* Plain steps: entering elements animate in the live page instead. */
+html:not(.static) .just-on {
+  animation: vt-rise var(--enter) var(--ease) both;
+  animation-delay: calc(var(--d, 0) * var(--stagger));
+}
+.click-ring {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--deck-accent, #1d4ed8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+html.static *,
+html.static *::before,
+html.static *::after {
+  transition: none !important;
+  animation: none !important;
+}
+html.static .links path {
+  stroke-dashoffset: 0;
+}
+
+/* ---------- shared pieces the engine drives ---------- */
+
+/* Product scenes in a window, with a camera inside (see camera() in stage.js). */
+.frame {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 2px solid var(--deck-edge, #cbd2db);
+  background: var(--deck-bg, #ffffff);
+}
+.camera {
+  position: relative;
+  transform-origin: 0 0;
+  transition: transform 820ms var(--ease);
+  width: var(--scene-w, 760px);
+}
+/* A scene lays out at --scene-w (set on the camera, default 760 px); a narrower
+   width with a larger data-base makes its text bigger in the same frame. */
+.camera .state {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--scene-w, 760px);
+  transition: opacity 420ms ease-out;
+}
+.camera .state:first-child {
+  position: relative;
+}
+/* Connector lines draw themselves on the step that shows them. */
+.links path {
+  fill: none;
+  stroke-width: 3;
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+}
+.slide[data-step="1"] .links path {
+  animation: draw 900ms var(--ease) both;
+}
+.slide[data-step="1"] .links path:nth-child(2) {
+  animation-delay: 120ms;
+}
+.slide[data-step="1"] .links path:nth-child(3) {
+  animation-delay: 240ms;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- presenter window ---------- */
+
+html.presenter,
+html.presenter body {
+  background: #0b1220;
+  color: #e5e7eb;
+  overflow: hidden;
+}
+html.presenter .stage {
+  display: none;
+}
+.pv {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 16px 24px;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 16px 24px 24px;
+  font-family: var(--deck-font, system-ui, sans-serif);
+}
+.pv-warn {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #7f1d1d;
+  color: #fff;
+  font-size: 15px;
+}
+.pv-warn[hidden] {
+  display: none;
+}
+.pv-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 32px;
+  align-items: baseline;
+  font-size: 18px;
+}
+.pv-pos {
+  flex: 1;
+  color: #9aa7b3;
+}
+.pv-timer {
+  font-size: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pv-clock {
+  font-size: 22px;
+  color: #9aa7b3;
+}
+.pv-label {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9aa7b3;
+  margin-bottom: 8px;
+}
+.pv-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+}
+.pv-screen iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  border: 0;
+  transform: scale(var(--s, 0.3));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.pv-next {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pv-notes {
+  margin-top: 16px;
+  flex: 1;
+  overflow: auto;
+  font-size: 22px;
+  line-height: 1.45;
+}
+.pv-notes p {
+  margin: 0 0 12px;
+  color: #9aa7b3;
+}
+.pv-notes p.now,
+.pv-notes p:not([data-step]) {
+  color: #f8fafc;
+}
+.pv-notes p.now {
+  border-left: 4px solid var(--deck-accent, #1d4ed8);
+  padding-left: 12px;
+}
+aside.notes {
+  display: none;
+}

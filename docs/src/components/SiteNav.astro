@@ -163,10 +163,16 @@ const isCurrent = (href: string) =>
   /* Phone tier: everything compresses one step so brand + links + toggle hold ONE line
      on real phones (393/390/375/360). The topbar's flex-wrap stays only as the valve for
      extreme text zoom. */
-  @media (max-width: 32rem) {
+  /* From 640px down the nav takes the pages' 24px side margins, at the same width they do. */
+  @media (max-width: 640px) {
     .topbar {
       padding-left: max(var(--ify-space-5), env(safe-area-inset-left));
       padding-right: max(var(--ify-space-5), env(safe-area-inset-right));
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .topbar {
       column-gap: var(--ify-space-4);
     }
     .brand-logo {

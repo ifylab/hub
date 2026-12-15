@@ -14,7 +14,8 @@ const ITEMS: NewsItem[] = [
 describe('NewsFeed', () => {
   it('renders the heading, chips, and entries', () => {
     render(<NewsFeed items={ITEMS} categories={['AI tools', 'Libraries']} />)
-    expect(screen.getByRole('heading', { name: 'News' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'News' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'First' })).toBeInTheDocument()
     expect(screen.getByText('Libraries')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'First' })).toHaveAttribute('href', '#a')
     expect(screen.getByText('Second')).toBeInTheDocument()
@@ -46,6 +47,18 @@ describe('NewsFeed', () => {
     fireEvent.click(ifyChip)
     expect(ifyChip).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByText('First')).toBeInTheDocument()
+  })
+
+  it('lists a pinned entry first and says so in its date line', () => {
+    const items: NewsItem[] = [
+      ...ITEMS,
+      { tag: '.ify', title: 'Third', blurb: 'three', meta: 'via .ify · May 2026', pinned: true },
+    ]
+    render(<NewsFeed items={items} />)
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(titles).toEqual(['Third', 'First', 'Second'])
+    expect(screen.getByText('Pinned · via .ify · May 2026')).toBeInTheDocument()
+    expect(screen.getByText('via X · Jun 2026')).toBeInTheDocument()
   })
 
   it('shows an empty state (and no wires) when there are no items', () => {

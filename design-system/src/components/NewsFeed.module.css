@@ -2,7 +2,7 @@
 .section {
   max-width: 820px;
   margin: 0 auto;
-  padding: var(--ify-space-9) var(--ify-space-7) var(--ify-space-8);
+  padding: var(--ify-space-8) var(--ify-space-7) var(--ify-space-8);
 }
 
 .title {

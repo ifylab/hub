@@ -27,6 +27,8 @@ Each tool lives in its own repository and is listed here as it ships.
 
 The hub holds the brand, shared tooling, and the index that points at each tool — not the tools themselves. Each tool is an independent repository with its own versioning, releases, and issues.
 
+Part of that shared tooling is [`live-deck/`](live-deck/): the HTML slide engine .ify talks are given with, and the tools that render, check and share them.
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Contributions are accepted under the same license; no separate contributor agreement is required.

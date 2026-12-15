@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The .ify theme: the ifylab design system's tokens and fonts, which new-talk.mjs
+   copies into assets/theme/, mapped onto the engine's --deck-* values.
+
+   A deck keeps the light palette whatever the computer's theme, since a room sees
+   it on a projector; the dark values below mirror the kit's [data-theme="dark"]
+   --ify-bg, --ify-ink and --ify-ink-muted, for dark slides.
+
+   Timings are the kit's motion tiers. A morph (a step or a slide change) is the deck
+   tier: 760 ms, ease-in-out. An entrance is the content tier: 640 ms on the softer
+   ease-out, and the page's dissolve is 380 ms. An element leaving is the UI tier,
+   240 ms. The engine reads one --deck-ease for its moves, so the entrance curve is
+   set on the entrance rules below. Not the kit's sharper ease-out for the morph:
+   filmed on a 760 ms morph, it does most of the move in the first 200 ms and leaves
+   the rest nearly still. */
+
+@import "assets/theme/tokens.css";
+@import "assets/theme/fonts.css";
+
+:root {
+  --deck-font: var(--ify-font-text);
+  --deck-font-display: var(--ify-font-display);
+  --deck-font-label: var(--ify-font-label);
+
+  --deck-bg: var(--ify-bg);
+  --deck-surface: var(--ify-surface);
+  --deck-text: var(--ify-ink);
+  --deck-heading: var(--ify-ink);
+  --deck-muted: var(--ify-ink-muted);
+  --deck-edge: var(--ify-line-strong);
+  --deck-accent: var(--ify-accent); /* 5.5:1 on --ify-bg, and --ify-on-accent on it */
+  --deck-dark: oklch(22% 0.018 200);
+  --deck-on-dark: oklch(94% 0.01 196);
+  --deck-on-dark-muted: oklch(76% 0.014 190);
+  --deck-shadow: 0 1px 2px oklch(25% 0.022 200 / 0.06), 0 12px 32px oklch(25% 0.022 200 / 0.1);
+
+  --deck-ease: var(--ify-motion-ease-in-out);
+  --deck-move: var(--ify-motion-dur-morph);
+  --deck-enter: var(--ify-motion-dur-enter);
+  --deck-exit: var(--ify-motion-dur);
+  --deck-dissolve: var(--ify-motion-dur-dissolve);
+  --deck-stagger: var(--ify-motion-stagger);
+  --deck-rise: 40px;
+}
+
+::view-transition-new(*.rise):only-child {
+  animation-timing-function: var(--ify-motion-ease-out-soft);
+}
+html:not(.static) .just-on {
+  animation-timing-function: var(--ify-motion-ease-out-soft);
+}

@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The plain theme: Inter, one blue accent, neutral greys. stage.css and deck.css
+   read the --deck-* values below. The timings are left to the engine's defaults
+   (stage.css), the values that held through the review rounds (docs/motion.md). */
+
+@font-face {
+  font-family: "Inter";
+  src: url("assets/theme/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --deck-font: "Inter", system-ui, sans-serif;
+  --deck-bg: #ffffff;
+  --deck-surface: #f3f5f8;
+  --deck-text: #1f2937;
+  --deck-heading: #0f172a;
+  --deck-muted: #5b6675;
+  --deck-edge: #d5dbe3;
+  --deck-accent: #1d4ed8; /* 6.7:1 on white, and white on it: fine for text both ways */
+  --deck-dark: #0b1220;
+  --deck-on-dark: #f8fafc;
+  --deck-on-dark-muted: #a7b2c1;
+  --deck-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.1);
+}

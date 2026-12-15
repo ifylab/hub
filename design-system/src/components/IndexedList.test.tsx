@@ -23,5 +23,13 @@ describe('IndexedList', () => {
   it('links the title when an href is given', () => {
     render(<IndexedList items={[{ title: 'Docs', href: '/docs' }]} />)
     expect(screen.getByRole('link', { name: 'Docs' })).toHaveAttribute('href', '/docs')
+    expect(screen.getByRole('link', { name: 'Docs' })).not.toHaveAttribute('target')
+  })
+
+  it('opens an external link in a new tab', () => {
+    render(<IndexedList items={[{ title: 'A paper', href: 'https://example.org/p', external: true }]} />)
+    const link = screen.getByRole('link', { name: 'A paper' })
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noreferrer noopener')
   })
 })

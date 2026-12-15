@@ -1,0 +1,755 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* deck.css: this talk's layout. theme.css sets the fonts and the --deck-*
+   colours and timings, which stage.css (the engine) and the rules below read;
+   everything else here belongs to the deck. Sizes are slide pixels on the
+   1920 x 1080 stage; the engine scales the stage to fit. */
+
+:root {
+  /* The iris that opens the slide after the cover starts at the cover's mark. */
+  --iris-x: 7.5%;
+  --iris-y: 14.8%;
+}
+
+/* ---------- shared pieces ---------- */
+
+.dark {
+  background: var(--deck-dark);
+  color: var(--deck-on-dark);
+}
+.h1 {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 96px;
+  margin: 0;
+  font-size: 64px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--head);
+  text-wrap: balance;
+}
+.h1-sm {
+  font-size: 52px;
+}
+.eyebrow {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.on-dark {
+  color: var(--deck-on-dark-muted);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+}
+
+/* The mark: a stand-in for the talk's logo. It flies from the cover into the
+   footer (the same data-morph name on both); one colour on both, so the engine
+   can keep the larger snapshot and the mark stays sharp (data-crisp). */
+.mark {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  color: var(--deck-accent);
+  background: currentColor;
+}
+.mark::after {
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.foot .mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+/* The footer is outside the slides, so it stays put between them. */
+.foot {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 36px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 20px;
+  color: var(--muted);
+}
+.foot [data-slide-number] {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+html[data-chrome~="dark"] .foot {
+  color: var(--deck-on-dark-muted);
+}
+html[data-slide="cover"] .foot,
+html[data-slide="end"] .foot,
+html[data-chrome~="clip"] .foot {
+  display: none;
+}
+
+/* A media slot: an image or clip, or a labelled placeholder until it arrives
+   (deck.js marks a slot .missing when its file fails to load). Base rules come
+   before any layout rule: .media sets position, and a later rule of the same
+   weight wins, so a layout class above it would lose its position: absolute. */
+.media {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--deck-bg);
+  box-shadow: var(--deck-shadow);
+}
+.media img,
+.media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.media.missing img,
+.media.missing video {
+  display: none;
+}
+.media.missing,
+.media.slot-only {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #cbd5e1;
+  box-sizing: border-box;
+  box-shadow: none;
+  background: repeating-linear-gradient(135deg, #f8fafc 0 16px, #f1f5f9 16px 32px);
+}
+.media.missing::before,
+.media.slot-only::before {
+  content: attr(data-placeholder);
+  max-width: 78%;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+/* A clip that has not arrived shows its poster as a still. */
+.media.still::after {
+  content: "Clip to come";
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgb(15 23 42 / 0.78);
+  font-size: 20px;
+  color: #ffffff;
+}
+/* ---------- cover and end ---------- */
+
+.cover .mark {
+  position: absolute;
+  left: 112px;
+  top: 128px;
+}
+.cover > .eyebrow {
+  position: absolute;
+  left: var(--pad);
+  top: 316px;
+}
+.cover-title {
+  position: absolute;
+  left: var(--pad);
+  top: 356px;
+  max-width: 1500px;
+  margin: 0;
+  font-size: 104px;
+  line-height: 1.04;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  color: var(--deck-on-dark);
+}
+.standfirst {
+  position: absolute;
+  left: var(--pad);
+  top: 492px;
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.3;
+}
+.presenters {
+  position: absolute;
+  left: var(--pad);
+  top: 780px;
+  display: flex;
+  gap: 80px;
+}
+.person b {
+  display: block;
+  font-size: 30px;
+  font-weight: 650;
+  color: var(--deck-on-dark);
+}
+.person span {
+  display: block;
+  margin-top: 6px;
+  font-size: 22px;
+  color: var(--deck-on-dark-muted);
+}
+.follow {
+  position: absolute;
+  left: var(--pad);
+  top: 744px;
+  width: 1080px;
+  box-sizing: border-box;
+  padding: 32px 40px;
+  border-radius: 24px;
+  background: var(--deck-bg);
+  color: var(--deck-text);
+  box-shadow: var(--deck-shadow);
+}
+.follow-line {
+  margin: 10px 0 8px;
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 650;
+  color: var(--head);
+}
+.follow .url {
+  color: var(--deck-accent);
+}
+.meta {
+  margin: 0;
+  font-size: 22px;
+  color: var(--muted);
+}
+.end .cover-title {
+  top: 412px;
+}
+.end .standfirst {
+  top: 548px;
+}
+
+/* ---------- overview cards and section slides ---------- */
+
+.overview {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 272px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+.card {
+  height: 420px;
+  box-sizing: border-box;
+  padding: 40px;
+  border-radius: 24px;
+  border: 2px solid var(--deck-surface);
+  background: var(--deck-surface);
+}
+.card h3 {
+  margin: 18px 0 14px;
+  font-size: 48px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--head);
+}
+.card p {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.35;
+}
+.card.done {
+  opacity: 0.5;
+}
+.card.next {
+  border-color: var(--deck-accent);
+}
+/* The dark ground is its own element, not the slide: it carries the card's name,
+   so the card grows into it while the rest of the slide dissolves. */
+.section-bg {
+  position: absolute;
+  inset: 0;
+}
+.section-eyebrow {
+  position: absolute;
+  left: var(--pad);
+  top: 376px;
+}
+.section-title {
+  position: absolute;
+  left: var(--pad);
+  top: 412px;
+  margin: 0;
+  font-size: 120px;
+  line-height: 1.02;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--deck-on-dark);
+}
+.section-line {
+  position: absolute;
+  left: var(--pad);
+  top: 572px;
+  margin: 0;
+  font-size: 36px;
+  color: var(--deck-on-dark-muted);
+}
+
+/* ---------- a step build ---------- */
+
+.points {
+  position: absolute;
+  left: var(--pad);
+  top: 268px;
+  width: 1400px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: point;
+}
+.points li {
+  position: relative;
+  margin-bottom: 48px;
+  padding-left: 80px;
+  font-size: 36px;
+  line-height: 1.35;
+  counter-increment: point;
+}
+.points li::before {
+  content: counter(point);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--deck-accent);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 50px;
+  text-align: center;
+}
+.points b {
+  color: var(--head);
+}
+
+/* ---------- a walkthrough: a product screen, a camera and a pointer ----------
+   A .wt frame holds a camera with one .state per screen; data-s lists the steps a
+   state shows on. On each plain step the pointer glides to its spot (--p<step> on
+   the frame, in scene pixels), the click ring shows (data-ring on the frame, at a
+   [data-v] hotspot), and the next state fades in over the last, which goes once
+   the new one is in. Here the scene is HTML at 960 x 540 shown at 1.25x; a
+   screenshot works the same way: an <img> per state, --scene-w at its width. */
+.wt {
+  --wt-at: 700ms;
+  left: var(--pad);
+  top: 232px;
+  width: 1200px;
+  height: 675px;
+  box-shadow: var(--deck-shadow);
+}
+.wt .camera {
+  --scene-w: 960px;
+}
+.wt .state {
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0s linear calc(var(--wt-at) + 360ms);
+}
+.slide[data-step="0"] .wt [data-s~="0"],
+.slide[data-step="1"] .wt [data-s~="1"],
+.slide[data-step="2"] .wt [data-s~="2"],
+.slide[data-step="3"] .wt [data-s~="3"],
+.slide[data-step="4"] .wt [data-s~="4"],
+.slide[data-step="5"] .wt [data-s~="5"] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 300ms ease-out var(--wt-at);
+}
+.wt-hot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.wt-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 18px;
+  height: 29px;
+  overflow: visible;
+  translate: var(--p0);
+  transition: translate 620ms var(--ease);
+  transform-origin: 1px 1px; /* the press (stage.js ring) keeps the tip on the control */
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+.wt-pointer path {
+  fill: #ffffff;
+  stroke: #1b1f23;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.slide[data-step="1"] .wt-pointer {
+  translate: var(--p1);
+}
+.slide[data-step="2"] .wt-pointer {
+  translate: var(--p2);
+}
+.slide[data-step="3"] .wt-pointer {
+  translate: var(--p3);
+}
+.slide[data-step="4"] .wt-pointer {
+  translate: var(--p4);
+}
+.slide[data-step="5"] .wt-pointer {
+  translate: var(--p5);
+}
+.wt-cap {
+  position: absolute;
+  left: 1360px;
+  top: 300px;
+  width: 460px;
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.35;
+}
+
+/* The example product screen (fictional): fixed positions, so the pointer and
+   hotspot coordinates in index.html stay true. */
+.app {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.app-side {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 200px;
+  box-sizing: border-box;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #f3f4f6;
+}
+.app-side span {
+  color: #4b5563;
+}
+.app-main {
+  position: absolute;
+  left: 200px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 24px 32px;
+}
+.app-main.dim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(15 23 42 / 0.35);
+}
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  margin-bottom: 16px;
+}
+.app-bar b {
+  font-size: 22px;
+}
+.app-btn {
+  display: inline-block;
+  width: 120px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--deck-accent);
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 36px;
+  text-align: center;
+}
+.app-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.app-row em {
+  font-style: normal;
+  color: #6b7280;
+}
+.app-row.new {
+  margin: 0 -12px;
+  padding: 0 12px;
+  background: #eef2ff;
+}
+.app-dialog {
+  position: absolute;
+  left: 260px;
+  top: 150px;
+  width: 440px;
+  height: 240px;
+  box-sizing: border-box;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 20px 50px rgb(15 23 42 / 0.3);
+}
+.app-dialog b {
+  font-size: 18px;
+}
+.app-dialog p {
+  margin: 8px 0 16px;
+  color: #4b5563;
+}
+.app-field {
+  display: block;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  line-height: 38px;
+}
+.app-actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.app-actions span {
+  width: 96px;
+  height: 36px;
+  border-radius: 8px;
+  line-height: 36px;
+  text-align: center;
+}
+
+/* ---------- a number and a chart ---------- */
+
+.stat {
+  position: absolute;
+  left: var(--pad);
+  top: 236px;
+  display: flex;
+  align-items: baseline;
+  gap: 36px;
+}
+.stat-num {
+  font-size: 220px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--deck-accent);
+}
+.stat-label {
+  max-width: 640px;
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 600;
+  color: var(--head);
+}
+.bars {
+  position: absolute;
+  left: var(--pad);
+  top: 600px;
+  display: grid;
+  gap: 24px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 140px max-content max-content;
+  align-items: center;
+  gap: 24px;
+}
+.bar-label,
+.bar-value {
+  font-size: 28px;
+}
+.bar-value {
+  font-weight: 600;
+  color: var(--head);
+}
+.bar {
+  display: block;
+  width: calc(var(--w) * 18px);
+  height: 56px;
+  border-radius: 0 10px 10px 0;
+  transform-origin: left center;
+}
+.bar.before {
+  background: #94a3b8;
+}
+.bar.after {
+  background: var(--deck-accent);
+}
+.bars:not([data-off]) .bar {
+  animation: bar-grow 900ms var(--ease) both;
+}
+.bars:not([data-off]) .bar.after {
+  animation-delay: 120ms;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.cite {
+  position: absolute;
+  left: var(--pad);
+  bottom: 96px;
+  margin: 0;
+  font-size: 20px;
+  color: var(--muted);
+}
+
+/* ---------- a slide that plays by itself (data-loop) ---------- */
+
+.flow {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 340px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 56px;
+}
+.flow li {
+  position: relative;
+  padding: 40px;
+  border-radius: 24px;
+  border: 3px solid transparent;
+  background: var(--deck-surface);
+  opacity: 0.45;
+  transition:
+    opacity 300ms ease-out,
+    border-color 300ms ease-out;
+}
+.flow li + li::before {
+  content: "";
+  position: absolute;
+  left: -38px;
+  top: calc(50% - 9px);
+  width: 14px;
+  height: 14px;
+  border-top: 3px solid var(--muted);
+  border-right: 3px solid var(--muted);
+  transform: rotate(45deg);
+}
+.flow b {
+  display: block;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--head);
+}
+.flow span {
+  display: block;
+  margin-top: 12px;
+  font-size: 28px;
+  line-height: 1.35;
+}
+.slide[data-step="0"] .flow li:nth-child(1),
+.slide[data-step="1"] .flow li:nth-child(2),
+.slide[data-step="2"] .flow li:nth-child(3) {
+  opacity: 1;
+  border-color: var(--deck-accent);
+}
+
+/* ---------- media: recordings, stills and clips ---------- */
+
+.run-facts {
+  position: absolute;
+  left: var(--pad);
+  top: 272px;
+  width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run-facts li {
+  position: relative;
+  margin-bottom: 28px;
+  padding-left: 32px;
+  font-size: 30px;
+  line-height: 1.38;
+}
+.run-facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 15px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--deck-accent);
+}
+.rec {
+  position: absolute;
+  right: var(--pad);
+  top: 272px;
+  width: 960px;
+  height: 540px;
+}
+.run-media {
+  position: absolute;
+  right: var(--pad);
+  top: 272px;
+  width: 960px;
+  height: 640px;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 24px;
+}
+
+.slide.clip {
+  background: #000000;
+}
+.clip-media {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #000000;
+}
+.clip-media video,
+.clip-media img {
+  background: #000000;
+}

@@ -1,0 +1,560 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The wire sits in a gutter 88 units wide (--gutter px on screen). Nodes take their x in
+   those units from --x. */
+.article {
+  --gutter: clamp(40px, 5vw + 16px, 88px);
+  --reach: entry-crossing 40vh entry-crossing calc(100% + 40vh);
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 96px) var(--ify-space-7) clamp(64px, 8vw, 128px);
+  color: var(--ify-ink);
+  font-family: var(--ify-font-text);
+}
+
+/* On a phone the page keeps the 24px side margins the rest of the site uses. */
+@media (max-width: 640px) {
+  .article {
+    padding-left: var(--ify-space-5);
+    padding-right: var(--ify-space-5);
+  }
+}
+
+.header {
+  max-width: 1040px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--ify-font-display);
+  font-weight: var(--ify-weight-light);
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: var(--ify-ink);
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 0.3em;
+  font-size: clamp(1.375rem, 1rem + 1.6vw, 2.5rem);
+  letter-spacing: -0.02em;
+  color: var(--ify-ink-muted);
+}
+
+.main {
+  display: block;
+  font-size: clamp(2.25rem, 1.2rem + 3.9vw, 4.5rem);
+  text-wrap: balance;
+}
+
+/* The dek's measure follows its own size, so one sentence holds one line on a wide screen,
+   and when it wraps the lines come out even. */
+.dek {
+  margin: clamp(20px, 2vw, 32px) 0 0;
+  max-width: 40em;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+  line-height: 1.55;
+  color: var(--ify-ink-muted);
+  text-wrap: balance;
+}
+
+/* A link inside running text keeps a faint underline at rest, so colour is not its only
+   mark; hover draws it in full, as the kit's Link does. */
+.dek a {
+  border-bottom-color: color-mix(in oklch, currentColor 40%, transparent);
+}
+
+.dek a:hover {
+  border-bottom-color: currentColor;
+}
+
+.meta {
+  margin: 24px 0 0;
+  font-family: var(--ify-font-label);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ify-ink-subtle);
+}
+
+/* The opening photos share one row at the same height: each grows by its aspect ratio
+   (set inline) from a zero basis. Stacked on a phone. */
+.opening {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(12px, 1.6vw, 24px);
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.openingFigure {
+  flex: 1 1 0;
+}
+
+@media (max-width: 640px) {
+  .opening {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .openingFigure {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.intro,
+.closingText {
+  max-width: 64ch;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
+  line-height: 1.7;
+  color: var(--ify-ink);
+  text-wrap: pretty;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.intro p {
+  margin: 0;
+}
+
+/* On a wide screen the intro sets in two columns that together span the photo row above,
+   each keeping a readable line. */
+@media (min-width: 64rem) {
+  .intro {
+    display: block;
+    max-width: none;
+    columns: 2;
+    column-gap: clamp(24px, 4vw, 64px);
+  }
+
+  .intro p + p {
+    margin-top: 1em;
+  }
+}
+
+.sessions {
+  margin-top: clamp(56px, 7vw, 112px);
+}
+
+.head {
+  position: relative;
+  padding: 12px 0 clamp(32px, 4vw, 56px) var(--gutter);
+}
+
+.headRow,
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sectionTitle {
+  flex: none;
+  margin: 0;
+  font-family: var(--ify-font-display);
+  font-weight: var(--ify-weight-light);
+  font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ify-ink);
+}
+
+.rule {
+  flex: 1 1 24px;
+  height: 0;
+  border-top: 1px solid var(--ify-line);
+}
+
+/* The contents and the sources run the full width, so their rows end where the section
+   rules do and the contents numbers line up with each talk's number. */
+.contents {
+  margin-top: clamp(16px, 2vw, 24px);
+}
+
+/* ---------- the wire ---------- */
+
+.bus,
+.stub,
+.headStub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--gutter);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.bus {
+  height: 100%;
+}
+
+.stub {
+  height: 40px;
+}
+
+.headStub {
+  height: 52px;
+}
+
+.bus path,
+.stub path,
+.headStub path {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.busLine path,
+.stubLine path {
+  stroke: var(--ify-wire-rest);
+}
+
+.headStub path {
+  stroke: var(--ify-accent);
+}
+
+/* Where scroll has not drawn the wire yet, a dotted guide shows its path. */
+.busGuide,
+.stubGuide {
+  display: none;
+}
+
+.busGuide path,
+.stubGuide path {
+  stroke: var(--ify-line);
+  stroke-dasharray: 2 7;
+}
+
+.node {
+  position: absolute;
+  left: calc(var(--gutter) * var(--x) / 88);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.headStart {
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--ify-wire-rest);
+}
+
+.headSocket {
+  top: 26px;
+  width: 8px;
+  height: 8px;
+  background: var(--ify-accent);
+}
+
+.headEnd {
+  top: 28px;
+  width: 6px;
+  height: 6px;
+  background: var(--ify-accent);
+}
+
+.socket {
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  background: var(--ify-socket);
+}
+
+.plugEnd {
+  width: 6px;
+  height: 6px;
+  background: var(--ify-socket);
+}
+
+.tailEnd {
+  top: 40px;
+  width: 6px;
+  height: 6px;
+  background: var(--ify-wire-rest);
+}
+
+/* A socket the spine has not reached yet: open, over the filled one. */
+.hollow {
+  display: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ify-bg);
+  box-shadow: inset 0 0 0 1.5px var(--ify-line-strong);
+}
+
+/* The talk in view takes the accent: colour and socket size; nothing moves. */
+.talk[data-current] .stubLine path {
+  stroke: var(--ify-accent);
+  stroke-width: 2.25px;
+}
+
+.talk[data-current] .socket {
+  width: 10px;
+  height: 10px;
+  background: var(--ify-accent);
+}
+
+.talk[data-current] .plugEnd {
+  background: var(--ify-accent);
+}
+
+/* ---------- a talk ---------- */
+
+.talk {
+  position: relative;
+  padding: 0 0 clamp(64px, 7vw, 112px) var(--gutter);
+  scroll-margin-top: 24px;
+}
+
+.talkTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--ify-font-display);
+  font-weight: var(--ify-weight-light);
+  font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ify-ink);
+  text-wrap: balance;
+}
+
+.num {
+  flex: none;
+  font-family: var(--ify-font-label);
+  font-size: 0.8125rem;
+  color: var(--ify-ink-subtle);
+}
+
+.speaker {
+  margin: 6px 0 0;
+  font-size: var(--ify-text-base);
+  font-weight: var(--ify-weight-medium);
+  line-height: 1.5;
+  color: var(--ify-ink-muted);
+}
+
+/* A talk's steps, stacked: each photo above the paragraph it goes with. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 36rem;
+  margin-top: clamp(20px, 2.5vw, 32px);
+}
+
+.figure:not(:first-child) {
+  margin-top: 16px;
+}
+
+.para {
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.7;
+  color: var(--ify-ink);
+  text-wrap: pretty;
+}
+
+/* Side by side: the text left, one photo in view beside it. The photos share one grid
+   area spanning every step, and the one for the paragraph being read shows; the last row
+   takes up a photo taller than the text. Scripting picks the photo, so without it the
+   steps stay stacked. A photo stays in view only here: stacked, it would cover the text
+   scrolling under it. */
+@media screen and (min-width: 64rem) and (scripting: enabled) {
+  .steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: repeat(var(--steps), auto) 1fr;
+    column-gap: clamp(20px, 3vw, 56px);
+    row-gap: 24px;
+    max-width: none;
+  }
+
+  .para {
+    grid-column: 1;
+    grid-row: var(--row);
+    max-width: 36rem;
+  }
+
+  .figure {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .figure:not(:first-child) {
+    margin-top: 0;
+  }
+
+  .figure[data-shown] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.tail {
+  position: relative;
+  height: 48px;
+}
+
+/* ---------- closing, sources, endnotes ---------- */
+
+.closing {
+  margin-top: clamp(56px, 7vw, 112px);
+}
+
+.closingText {
+  margin: clamp(20px, 2.5vw, 32px) 0 0;
+}
+
+.sources {
+  margin-top: clamp(48px, 6vw, 96px);
+}
+
+.sourceList {
+  margin-top: clamp(8px, 1vw, 16px);
+}
+
+.endnotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 24px clamp(24px, 4vw, 64px);
+  margin-top: clamp(64px, 8vw, 112px);
+  padding-top: 24px;
+  border-top: 1px solid var(--ify-line);
+}
+
+.endnote {
+  min-width: 0;
+}
+
+.endnoteTitle {
+  margin: 0;
+  font-family: var(--ify-font-label);
+  font-weight: var(--ify-weight-regular);
+  font-size: var(--ify-text-xs);
+  letter-spacing: var(--ify-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ify-ink-subtle);
+}
+
+.endnoteText {
+  margin: 12px 0 0;
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ify-ink-muted);
+  text-wrap: pretty;
+}
+
+/* ---------- motion ----------
+   Scroll-linked: the spine draws to a line 60% down the viewport (--reach shifts each
+   piece's own entry-crossing range by 40vh), the stub and sockets it reaches turn solid,
+   and each talk fades in over the first part of its entry. Time-based: the talk in view
+   takes the accent over the UI tier, and a talk's photos hand over in sequence, the old
+   one out in 160 ms and the new one in after 140 ms, so two never print over each other.
+   Without support, or under reduced motion, none of this runs and the page rests: drawn,
+   filled and visible, and photos swap at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .stubLine path,
+  .socket,
+  .plugEnd {
+    transition:
+      stroke var(--ify-motion-dur) var(--ify-motion-ease-out),
+      stroke-width var(--ify-motion-dur) var(--ify-motion-ease-out),
+      background-color var(--ify-motion-dur) var(--ify-motion-ease-out),
+      width var(--ify-motion-dur) var(--ify-motion-ease-out),
+      height var(--ify-motion-dur) var(--ify-motion-ease-out);
+  }
+
+  .figure {
+    transition: opacity var(--ify-motion-handover-out) var(--ify-motion-ease-out);
+  }
+
+  .figure[data-shown] {
+    transition: opacity var(--ify-motion-dur-dissolve) var(--ify-motion-ease-out)
+      var(--ify-motion-handover-delay);
+  }
+
+  /* Longhands only: a minifier that folds animation-timeline into the animation shorthand
+     writes a declaration browsers drop, and the motion silently never runs. */
+  @supports (animation-timeline: view()) {
+    .busGuide,
+    .stubGuide,
+    .hollow {
+      display: block;
+    }
+
+    .busLine,
+    .stubLine,
+    .hollow,
+    .content {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: var(--reach);
+    }
+
+    .busLine {
+      animation-name: draw;
+    }
+
+    .stubLine {
+      animation-name: show;
+    }
+
+    .hollow {
+      animation-name: hide;
+    }
+
+    .content {
+      animation-name: show;
+      animation-range: var(--ify-motion-scroll-fade-range);
+    }
+  }
+}
+
+@media print {
+  .busGuide,
+  .stubGuide,
+  .hollow {
+    display: none;
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hide {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

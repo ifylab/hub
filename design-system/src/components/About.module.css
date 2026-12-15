@@ -2,7 +2,7 @@
 .section {
   max-width: 820px;
   margin: 0 auto;
-  padding: var(--ify-space-9) var(--ify-space-7) var(--ify-space-8);
+  padding: var(--ify-space-8) var(--ify-space-7) var(--ify-space-8);
 }
 
 .intro {
@@ -127,13 +127,16 @@
 
 /* Sections fade in as they scroll into view — a pure CSS scroll-driven timeline, so there is
    no hydration flash and visibility is never gated on JS. Static where unsupported or when
-   the reader prefers reduced motion. Opacity only: translating would desync the bus sockets. */
+   the reader prefers reduced motion. Opacity only: translating would desync the bus sockets.
+   Longhands only: a minifier that folds animation-timeline into the animation shorthand
+   writes a declaration browsers drop, and the fade silently never runs. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .feed > div {
-      animation: aboutReveal both;
+      animation-name: aboutReveal;
+      animation-fill-mode: both;
       animation-timeline: view();
-      animation-range: entry 0% entry 38%;
+      animation-range: var(--ify-motion-scroll-fade-range);
     }
   }
 }
@@ -365,7 +368,14 @@
   color: var(--ify-ink-subtle);
 }
 
-.skillTool:not(:first-child)::before {
+/* The tool names sit side by side with no space between them, so each is an inline block:
+   that lets a line break between two tools rather than run off the screen. The dot ends the
+   tool before it, so a wrapped line never starts with one. */
+.skillTool {
+  display: inline-block;
+}
+
+.skillTool:not(:last-child)::after {
   content: "·";
   margin: 0 0.6ch;
   color: var(--ify-line-strong);
@@ -472,5 +482,15 @@
   }
   .feed {
     padding-left: 46px;
+  }
+  /* A role, its organisation and its years do not fit one line on a phone: the role takes
+     the first line, the organisation and years share the second. */
+  .exp li {
+    flex-wrap: wrap;
+    column-gap: var(--ify-space-4);
+    row-gap: var(--ify-space-1);
+  }
+  .exp .role {
+    flex-basis: 100%;
   }
 }

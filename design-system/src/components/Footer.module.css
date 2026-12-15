@@ -12,6 +12,14 @@
     max(var(--ify-space-7), env(safe-area-inset-left));
 }
 
+/* On a phone the footer keeps the 24px side margins the pages use. */
+@media (max-width: 640px) {
+  .inner {
+    padding-right: max(var(--ify-space-5), env(safe-area-inset-right));
+    padding-left: max(var(--ify-space-5), env(safe-area-inset-left));
+  }
+}
+
 .top {
   display: flex;
   align-items: flex-start;

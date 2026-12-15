@@ -120,6 +120,13 @@ export const tokens = {
     "dur": "240ms",
     "dur-slow": "480ms",
     "dur-wire": "1100ms",
+    "dur-dissolve": "380ms",
+    "dur-enter": "640ms",
+    "dur-morph": "760ms",
+    "stagger": "90ms",
+    "handover-out": "160ms",
+    "handover-delay": "140ms",
+    "scroll-fade-range": "entry 0% entry 38%",
     "ease-out": "cubic-bezier(0.16, 1, 0.3, 1)",
     "ease-out-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
     "ease-in-out": "cubic-bezier(0.65, 0, 0.35, 1)"

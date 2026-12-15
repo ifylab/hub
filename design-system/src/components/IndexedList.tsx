@@ -10,6 +10,8 @@ export interface IndexedListItem {
   /** A number or short label shown at the end of the row. */
   index?: string | number
   href?: string
+  /** Open the link in a new tab, as for a source on another site. */
+  external?: boolean
 }
 
 export interface IndexedListProps extends HTMLAttributes<HTMLOListElement> {
@@ -25,7 +27,13 @@ export function IndexedList({ items, className, ...rest }: IndexedListProps) {
         <li key={i} className={styles.item}>
           <div className={styles.main}>
             <span className={styles.title}>
-              {item.href ? <Link href={item.href}>{item.title}</Link> : item.title}
+              {item.href ? (
+                <Link href={item.href} external={item.external}>
+                  {item.title}
+                </Link>
+              ) : (
+                item.title
+              )}
             </span>
             {item.meta && item.meta.length > 0 ? (
               <span className={styles.meta}>{item.meta.join(' / ')}</span>

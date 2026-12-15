@@ -33,5 +33,17 @@ export type {
   AboutProfile,
   AboutProfileIcon,
 } from './About'
+export { Figure } from './Figure'
+export type { FigureProps, FigureSource } from './Figure'
+export { FieldNotes } from './FieldNotes'
+export type {
+  FieldNotesProps,
+  FieldNotesTalk,
+  FieldNotesStep,
+  FieldNotesPhoto,
+  FieldNotesSection,
+  FieldNotesSource,
+  FieldNotesLink,
+} from './FieldNotes'
 export { Footer } from './Footer'
 export type { FooterProps, FooterOutput, FooterColumn } from './Footer'

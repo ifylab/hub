@@ -9,6 +9,8 @@ export interface NewsEntry {
   tag: string
   tagWarm?: boolean
   hot?: boolean
+  /** Keep this entry first on the News page, ahead of newer ones. RSS keeps date order. */
+  pinned?: boolean
   title: string
   blurb: string
   meta: string
@@ -22,6 +24,18 @@ export interface NewsEntry {
 export const categories = ['.ify', 'AI tools', 'Libraries', 'Reading']
 
 export const entries: NewsEntry[] = [
+  {
+    slug: 'ai-dev-nyc-2026',
+    tag: '.ify',
+    tagWarm: true,
+    pinned: true,
+    title: 'AI Dev 26 x NYC — checking, context and judgment',
+    blurb: 'A report on nine talks from the first day of DeepLearning.AI\'s developer conference, held at Pier 60 in New York on 30 November. Most of them came back to three questions: how agent output gets checked, what context an agent is given, and who decides what good work looks like.',
+    meta: 'via ifylab — ifylab.dev · Dec 2026',
+    date: '2026-12-15',
+    source: '/notes/ai-dev-nyc-2026',
+    body: 'The talks: Andrew Ng of DeepLearning.AI on where the bottleneck moves as coding speeds up; Tariq Shaukat of Sonar on checking code that agents write; Stephen Chin of Neo4j on knowledge graphs for the links vector search misses; Dennis Pilarinos of Unblocked on team knowledge in chat threads, tickets and incidents; Idan Raman of Anchor Browser on browser agents that learn a path once and replay it as code; Simran Arora of Together AI on a compiler that keeps re-tuning GPU code as the workload shifts; Paul Ford on software craft; Mihail Eric of Monaco on a sales platform built around an agent; and Hilary Mason of Hidden Door on evaluating creative work.',
+  },
 {
   slug: 'skillmeld-0-5-0',
   tag: '.ify',

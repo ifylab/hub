@@ -75,6 +75,13 @@
   --ify-motion-dur: 240ms; /* @kind other */
   --ify-motion-dur-slow: 480ms; /* @kind other */
   --ify-motion-dur-wire: 1100ms; /* @kind other */
+  --ify-motion-dur-dissolve: 380ms; /* @kind other */
+  --ify-motion-dur-enter: 640ms; /* @kind other */
+  --ify-motion-dur-morph: 760ms; /* @kind other */
+  --ify-motion-stagger: 90ms; /* @kind other */
+  --ify-motion-handover-out: 160ms; /* @kind other */
+  --ify-motion-handover-delay: 140ms; /* @kind other */
+  --ify-motion-scroll-fade-range: entry 0% entry 38%; /* @kind other */
   --ify-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* @kind other */
   --ify-motion-ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); /* @kind other */
   --ify-motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* @kind other */

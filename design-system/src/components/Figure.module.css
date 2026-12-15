@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--ify-radius-sm);
+  background: var(--ify-surface-2);
+}
+
+.caption {
+  margin-top: 10px;
+  font-family: var(--ify-font-label);
+  font-size: var(--ify-text-xs);
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  color: var(--ify-ink-subtle);
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@ifylab/live-deck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A live HTML deck engine for Edge and Chrome, with the tools that render, film, check and share a talk.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "new-talk": "node new-talk.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}

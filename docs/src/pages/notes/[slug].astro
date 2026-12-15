@@ -1,0 +1,107 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A note from an event: the kit's FieldNotes over the exported module. Each photo goes
+// through astro:assets (AVIF and WebP at three widths, JPEG as the fallback). Under a
+// talk's photo the caption credits the speaker whose slide it shows, unless the photo has
+// a caption of its own, as a photo of the stage or the room does.
+import type { ImageMetadata } from 'astro'
+import { getImage } from 'astro:assets'
+import { FieldNotes } from '@ifylab/design-system'
+import type { FieldNotesPhoto, FieldNotesTalk } from '@ifylab/design-system'
+import Base from '../../layouts/Base.astro'
+import { notes } from '../../data/notes'
+
+export function getStaticPaths() {
+  return notes.map((note) => ({ params: { slug: note.slug }, props: { note } }))
+}
+
+const { note } = Astro.props
+
+const masters = import.meta.glob<{ default: ImageMetadata }>('../../assets/notes/*/*.jpg', {
+  eager: true,
+})
+const WIDTHS = [480, 800, 1200]
+// Side by side (64rem and up) a talk's photo is about 560px wide; stacked, it spans the column.
+const SIZES = '(min-width: 64rem) 560px, calc(100vw - 80px)'
+
+function masterOf(id: string): ImageMetadata {
+  const master = masters[`../../assets/notes/${note.slug}/${id}.jpg`]?.default
+  if (!master) throw new Error(`notes/${note.slug}: no page master for photo ${id}`)
+  return master
+}
+
+async function photo(id: string, credit: string | undefined, sizes = SIZES): Promise<FieldNotesPhoto> {
+  const master = masterOf(id)
+  const [avif, webp, jpg, fallback] = await Promise.all([
+    getImage({ src: master, format: 'avif', widths: WIDTHS }),
+    getImage({ src: master, format: 'webp', widths: WIDTHS }),
+    getImage({ src: master, format: 'jpg', widths: WIDTHS }),
+    getImage({ src: master, format: 'jpg', width: 1200 }),
+  ])
+  return {
+    src: fallback.src,
+    srcSet: jpg.srcSet.attribute,
+    sources: [
+      { type: 'image/avif', srcSet: avif.srcSet.attribute },
+      { type: 'image/webp', srcSet: webp.srcSet.attribute },
+    ],
+    sizes,
+    width: master.width,
+    height: master.height,
+    alt: note.photos[id].alt,
+    credit,
+  }
+}
+
+// The opening photos share a row at one height, so each is as wide as its share of the
+// row's aspect ratios: up to 1122px of row on a wide screen; stacked on a phone.
+const openingIds = note.opening ?? []
+const ratio = (id: string) => masterOf(id).width / masterOf(id).height
+const rowRatio = openingIds.reduce((sum, id) => sum + ratio(id), 0)
+const opening: FieldNotesPhoto[] = await Promise.all(
+  openingIds.map((id) => {
+    const share = ratio(id) / rowRatio
+    // A photo's share of the row: 1144px of content less the gap on a wide screen, the
+    // window less 96px of margins and a 1.6vw gap below that; full width on a phone.
+    const sizes = `(min-width: 1240px) ${Math.round(1120 * share)}px, (min-width: 641px) calc(${(98.4 * share).toFixed(1)}vw - ${Math.round(96 * share)}px), calc(100vw - 48px)`
+    return photo(id, note.photos[id].caption, sizes)
+  }),
+)
+
+const talks: FieldNotesTalk[] = await Promise.all(
+  note.talks.map(async (t) => {
+    const credit = `Slide: ${t.speaker}${t.company ? `, ${t.company}` : ''}`
+    const steps = await Promise.all(
+      t.steps.map(async (s) => ({
+        text: s.text,
+        ...(s.photo ? { photo: await photo(s.photo, note.photos[s.photo].caption ?? credit) } : {}),
+      })),
+    )
+    return { id: t.id, title: t.title, speaker: t.speaker, company: t.company, steps }
+  }),
+)
+---
+
+<Base
+  title={`${note.title} — .ify`}
+  description={note.dek}
+  ogImage={`/media/og/notes/${note.slug}.png`}
+  ogImageAlt={`.ify — ${note.title}`}
+  ogType="article"
+  published={note.published}
+>
+  <FieldNotes
+    title={note.title}
+    dek={note.dek}
+    eventLink={note.event_link}
+    author="Hossein Zargar"
+    dateline={note.dateline}
+    opening={opening}
+    intro={note.intro}
+    talks={talks}
+    closing={note.closing}
+    sources={note.sources}
+    endnotes={note.endnotes}
+    client:visible
+  />
+</Base>
